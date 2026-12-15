@@ -3,11 +3,11 @@ name: On Commit Checks
 on:
   pull_request:
     branches:
-      - master
+      - main
 
   push:
     branches:
-      - master
+      - main
 
 # The build only reads the repository.
 permissions:

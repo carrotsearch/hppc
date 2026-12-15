@@ -8,7 +8,7 @@ description: Release a new HPPC version - Maven Central, git tag, javadocs on gh
 `X.Y.Z` is the version being released. Steps 3-6 are public and irreversible: confirm
 with the user before each one. Stop on any failure; never re-publish or move a pushed tag.
 
-## 1. Prepare (on `master`, clean, in sync with origin)
+## 1. Prepare (on `main`, clean, in sync with origin)
 
 - `CHANGES.txt`: the top heading must be `[X.Y.Z]`. Compare its entries against
   `git log --no-merges <previous-tag>..HEAD` and merged PRs; every change that affects users
@@ -39,7 +39,7 @@ https://repo1.maven.org/maven2/com/carrotsearch/hppc/maven-metadata.xml (can tak
 Lightweight tag named exactly as the version, on the version bump commit:
 
 ```
-git tag X.Y.Z && git push origin master X.Y.Z
+git tag X.Y.Z && git push origin main X.Y.Z
 ```
 
 ## 5. Javadocs (gh-pages)
