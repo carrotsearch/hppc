@@ -32,18 +32,16 @@ public class SortTest {
   }
 
   enum Algorithm {
-    INDIRECT_MERGESORT(
-        x -> {
-          IntBinaryOperator comparator = (i, j) -> Integer.compare(x[i], x[j]);
-          int[] order = IndirectSort.mergesort(0, x.length, comparator);
-          assertOrder(order, x.length, comparator);
-        }),
-    QUICKSORT(
-        x -> {
-          IntBinaryOperator comparator = (i, j) -> Integer.compare(x[i], x[j]);
-          QuickSort.sort(x, comparator);
-          assertOrder(x, x.length, Integer::compare);
-        }),
+    INDIRECT_MERGESORT(x -> {
+      IntBinaryOperator comparator = (i, j) -> Integer.compare(x[i], x[j]);
+      int[] order = IndirectSort.mergesort(0, x.length, comparator);
+      assertOrder(order, x.length, comparator);
+    }),
+    QUICKSORT(x -> {
+      IntBinaryOperator comparator = (i, j) -> Integer.compare(x[i], x[j]);
+      QuickSort.sort(x, comparator);
+      assertOrder(x, x.length, Integer::compare);
+    }),
     ;
     private final Tester tester;
 
@@ -63,13 +61,12 @@ public class SortTest {
   @TestFactory
   public Stream<DynamicTest> testSortCertification(Random rnd) {
     return EnumSet.allOf(Algorithm.class).stream()
-        .map(
-            algo ->
-                DynamicTest.dynamicTest(
-                    algo.name(),
-                    () -> {
-                      runSortCertification(rnd, algo);
-                    }));
+        .map(algo ->
+            DynamicTest.dynamicTest(
+                algo.name(),
+                () -> {
+                  runSortCertification(rnd, algo);
+                }));
   }
 
   @SuppressForbidden // timing measurements.

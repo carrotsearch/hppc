@@ -4,7 +4,7 @@ assertj = "3.27.7"
 carrotsearch-console = "1.4.3"
 fastutil = "8.5.19"
 # @keep This is the google-java-format version used by tidy/ check.
-googleJavaFormat = "1.35.0"
+googleJavaFormat = "2.0.0"
 jmh = "1.37"
 junit = "6.1.3"
 koloboke = "1.0.0"

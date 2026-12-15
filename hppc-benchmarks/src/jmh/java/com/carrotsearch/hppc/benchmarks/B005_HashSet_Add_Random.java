@@ -62,7 +62,7 @@ public class B005_HashSet_Add_Random {
     }
   }
 
-  @Benchmark()
+  @Benchmark
   @BenchmarkMode(Mode.SingleShotTime)
   public Object add() {
     final XorShift128P rnd = this.rnd;

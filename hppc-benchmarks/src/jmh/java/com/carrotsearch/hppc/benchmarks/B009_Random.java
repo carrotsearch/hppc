@@ -44,7 +44,7 @@ public class B009_Random {
     randomRange = (1 << 21) + 1;
   }
 
-  @Benchmark()
+  @Benchmark
   @BenchmarkMode(Mode.SingleShotTime)
   public Object nextInt() {
     final XorShift128P rnd = this.rnd;

@@ -70,7 +70,7 @@ public class B006_HashSet_Contains_Random {
     }
   }
 
-  @Benchmark()
+  @Benchmark
   @BenchmarkMode(Mode.SingleShotTime)
   public Object contains() {
     final IntSetOps ops = this.ops;

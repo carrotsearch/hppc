@@ -61,7 +61,7 @@ public class B003_HashSet_Contains {
     ops.bulkAdd(existing);
   }
 
-  @Benchmark()
+  @Benchmark
   @BenchmarkMode(Mode.SingleShotTime)
   public Object bulk() {
     return ops.bulkContains(keys);
