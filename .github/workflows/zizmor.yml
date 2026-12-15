@@ -3,10 +3,10 @@ name: Workflow security
 # Audits the GitHub Actions workflows with zizmor whenever anything under .github changes.
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths: [".github/**"]
   pull_request:
-    branches: [master]
+    branches: [main]
     paths: [".github/**"]
 
 permissions:
