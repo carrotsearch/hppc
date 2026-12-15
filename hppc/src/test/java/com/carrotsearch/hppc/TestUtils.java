@@ -307,7 +307,7 @@ public abstract class TestUtils {
    * Creates a new, identity-distinct {@link Integer} object. Uses the deprecated constructor
    * intentionally to guarantee a fresh heap allocation (bypassing the integer cache).
    */
-  @SuppressForbidden()
+  @SuppressForbidden
   @SuppressWarnings("removal")
   public static Integer newIntegerObject(int value) {
     return new Integer(value);

@@ -59,7 +59,7 @@ public class B004_HashSet_CollisionAvalanche {
     target = library.newIntSet(0, loadFactor);
   }
 
-  @Benchmark()
+  @Benchmark
   @BenchmarkMode(Mode.SingleShotTime)
   public Object run() {
     target.bulkAdd(keys);

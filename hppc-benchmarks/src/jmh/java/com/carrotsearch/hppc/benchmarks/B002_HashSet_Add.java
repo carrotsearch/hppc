@@ -62,7 +62,7 @@ public class B002_HashSet_Add {
     }
   }
 
-  @Benchmark()
+  @Benchmark
   @BenchmarkMode(Mode.SingleShotTime)
   public Object bulk() {
     ops.bulkAdd(keys);

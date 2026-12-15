@@ -60,9 +60,9 @@ configure(rootProject) {
       pom {
         name = "High Performance Primitive Collections"
         description = "High Performance Primitive Collections: " +
-            "data structures (maps, sets, lists, stacks, queues) generated " +
-            "for combinations of object and primitive types to conserve JVM " +
-            "memory and speed up execution."
+          "data structures (maps, sets, lists, stacks, queues) generated " +
+          "for combinations of object and primitive types to conserve JVM " +
+          "memory and speed up execution."
       }
     }
   }

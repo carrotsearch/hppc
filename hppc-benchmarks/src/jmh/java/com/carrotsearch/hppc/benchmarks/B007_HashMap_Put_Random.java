@@ -62,7 +62,7 @@ public class B007_HashMap_Put_Random {
     }
   }
 
-  @Benchmark()
+  @Benchmark
   @BenchmarkMode(Mode.SingleShotTime)
   public Object put() {
     final XorShift128P rnd = this.rnd;

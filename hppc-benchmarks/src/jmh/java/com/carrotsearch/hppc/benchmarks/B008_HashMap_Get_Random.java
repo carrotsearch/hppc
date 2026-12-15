@@ -70,7 +70,7 @@ public class B008_HashMap_Get_Random {
     }
   }
 
-  @Benchmark()
+  @Benchmark
   @BenchmarkMode(Mode.SingleShotTime)
   public Object get() {
     final IntIntMapOps ops = this.ops;

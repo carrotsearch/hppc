@@ -1,8 +1,6 @@
 // This checks that we're running the desired version of Gradle and
 // that the JVM is supported.
 
-import org.gradle.util.GradleVersion
-
 configure(rootProject) {
   ext {
     expectedJavaVersion = JavaVersion.toVersion(libs.versions.minJava.get())
@@ -11,6 +9,6 @@ configure(rootProject) {
   def currentJavaVersion = JavaVersion.current()
   if (currentJavaVersion <expectedJavaVersion) {
     throw new GradleException("Java version ${expectedJavaVersion} is required: this Java is ${currentJavaVersion} "
-    + "[${System.getProperty('java.vm.name')} ${System.getProperty('java.vm.version')}]")
+      + "[${System.getProperty('java.vm.name')} ${System.getProperty('java.vm.version')}]")
   }
 }
