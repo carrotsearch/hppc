@@ -1,6 +1,12 @@
 
 [0.14.0]
 
+** Improvements
+
+   GH-272: BitSet: document the valid range of bit indexes and verify it with
+           assertions. The asLongLookupContainer() view no longer returns an unrelated
+           bit or throws an exception for keys from 2^37 on. (Sharang Gupta, Dawid Weiss)
+
 [0.13.0]
 
 ** Bugs

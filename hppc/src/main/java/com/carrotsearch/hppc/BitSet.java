@@ -32,12 +32,23 @@ import java.util.NoSuchElementException;
  * adapter methods that return views compatible with {@link LongLookupContainer} and {@link
  * IntLookupContainer} interfaces.
  *
+ * <p>A bit index must not be negative and must be smaller than <code>64 * Integer.MAX_VALUE</code>
+ * (the largest number of bits a <code>long[]</code> can hold); the end index of a range may be
+ * equal to that limit. For performance reasons, this precondition is only verified with assertions:
+ * with assertions disabled, the behavior of methods taking an index outside of this range is
+ * undefined (they may throw an exception, read or modify an unrelated bit). The views returned from
+ * {@link #asIntLookupContainer()} and {@link #asLongLookupContainer()} are an exception: their
+ * <code>contains</code> methods accept any value.
+ *
  * @see #asIntLookupContainer()
  * @see #asLongLookupContainer()
  */
 public class BitSet implements Cloneable {
   /** The initial default number of bits. */
   private static final long DEFAULT_NUM_BITS = 64;
+
+  /** The exclusive upper bound of a valid bit index. */
+  private static final long MAX_BITS = ((long) Integer.MAX_VALUE) << 6;
 
   /** Internal representation of bits in this bit set. */
   public long[] bits;
@@ -151,6 +162,7 @@ public class BitSet implements Cloneable {
    * @return Returns true or false for the specified bit index.
    */
   public boolean get(long index) {
+    assert checkIndex(index);
     int i = (int) (index >> 6); // div 64
     if (i >= bits.length) return false;
     int bit = (int) index & 0x3f; // mod 64
@@ -164,6 +176,7 @@ public class BitSet implements Cloneable {
    * @param index the index to set
    */
   public void set(long index) {
+    assert checkIndex(index);
     int wordNum = expandingWordNum(index);
     int bit = (int) index & 0x3f;
     long bitmask = 1L << bit;
@@ -178,6 +191,7 @@ public class BitSet implements Cloneable {
    */
   public void set(long startIndex, long endIndex) {
     if (endIndex <= startIndex) return;
+    assert checkRange(startIndex, endIndex);
 
     int startWord = (int) (startIndex >> 6);
 
@@ -220,6 +234,7 @@ public class BitSet implements Cloneable {
    * @param index the index to clear
    */
   public void clear(long index) {
+    assert checkIndex(index);
     int wordNum = (int) (index >> 6); // div 64
     if (wordNum >= wlen) return;
     int bit = (int) index & 0x3f; // mod 64
@@ -273,6 +288,7 @@ public class BitSet implements Cloneable {
    */
   public void clear(long startIndex, long endIndex) {
     if (endIndex <= startIndex) return;
+    assert checkRange(startIndex, endIndex);
 
     int startWord = (int) (startIndex >> 6);
     if (startWord >= wlen) return;
@@ -326,6 +342,7 @@ public class BitSet implements Cloneable {
    * @return previous state of the index
    */
   public boolean getAndSet(long index) {
+    assert checkIndex(index);
     int wordNum = (int) (index >> 6); // div 64
     int bit = (int) index & 0x3f; // mod 64
     long bitmask = 1L << bit;
@@ -341,6 +358,7 @@ public class BitSet implements Cloneable {
    * @param index the index to flip
    */
   public void flip(long index) {
+    assert checkIndex(index);
     int wordNum = expandingWordNum(index);
     int bit = (int) index & 0x3f; // mod 64
     long bitmask = 1L << bit;
@@ -369,6 +387,7 @@ public class BitSet implements Cloneable {
    * @return the new state of the index
    */
   public boolean flipAndGet(long index) {
+    assert checkIndex(index);
     int wordNum = (int) (index >> 6); // div 64
     int bit = (int) index & 0x3f; // mod 64
     long bitmask = 1L << bit;
@@ -385,6 +404,7 @@ public class BitSet implements Cloneable {
    */
   public void flip(long startIndex, long endIndex) {
     if (endIndex <= startIndex) return;
+    assert checkRange(startIndex, endIndex);
     int startWord = (int) (startIndex >> 6);
 
     // since endIndex is one past the end, this is index of the last
@@ -501,6 +521,7 @@ public class BitSet implements Cloneable {
    *     if there are no more set bits.
    */
   public long nextSetBit(long index) {
+    assert checkIndex(index);
     int i = (int) (index >>> 6);
     if (i >= wlen) return -1;
     int subIndex = (int) index & 0x3f; // index within the word
@@ -690,6 +711,7 @@ public class BitSet implements Cloneable {
    * returns the number of 64 bit words it would take to hold numBits
    */
   public static int bits2words(long numBits) {
+    assert numBits >= 0 && numBits <= MAX_BITS : "Number of bits out of range: " + numBits;
     return (int) (((numBits - 1) >>> 6) + 1);
   }
 
@@ -939,7 +961,7 @@ public class BitSet implements Cloneable {
 
       @Override
       public boolean contains(long index) {
-        return index >= 0 && BitSet.this.get(index);
+        return index >= 0 && index < MAX_BITS && BitSet.this.get(index);
       }
 
       /**
@@ -954,5 +976,22 @@ public class BitSet implements Cloneable {
         return (int) cardinality;
       }
     };
+  }
+
+  /** Used in assertions only: verifies a bit index is within the valid range. */
+  private static boolean checkIndex(long index) {
+    if (index < 0 || index >= MAX_BITS) {
+      throw new AssertionError("Bit index out of range [0, " + MAX_BITS + "): " + index);
+    }
+    return true;
+  }
+
+  /** Used in assertions only: verifies a non-empty range of bit indexes is valid. */
+  private static boolean checkRange(long startIndex, long endIndex) {
+    if (startIndex < 0 || endIndex > MAX_BITS) {
+      throw new AssertionError(
+          "Bit range out of range [0, " + MAX_BITS + "]: [" + startIndex + ", " + endIndex + ")");
+    }
+    return true;
   }
 }
