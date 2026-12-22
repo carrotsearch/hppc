@@ -30,6 +30,9 @@ import org.junit.jupiter.api.Test;
 
 /** Regression tests against <code>java.util.BitSet</code>. */
 public class BitSetTest extends RandomizedTest {
+  /** The word index of this bit is 2^32, which is word 0 once narrowed to an int. */
+  private static final long BIT_BEYOND_INT_WORDS = 1L << 38;
+
   private BitSet hppc;
   private java.util.BitSet jre;
 
@@ -130,6 +133,63 @@ public class BitSetTest extends RandomizedTest {
     assertFalse(hppc.flipAndGet(64L));
     jre.clear(64);
     assertSame(jre, hppc);
+  }
+
+  @Test
+  public void testGetBeyondIntWordRange() {
+    hppc.set(0);
+
+    assertFalse(hppc.get(BIT_BEYOND_INT_WORDS));
+    assertFalse(hppc.get(Long.MAX_VALUE));
+    assertFalse(hppc.asLongLookupContainer().contains(BIT_BEYOND_INT_WORDS));
+    assertFalse(hppc.asLongLookupContainer().contains(Long.MAX_VALUE));
+  }
+
+  @Test
+  public void testClearBeyondIntWordRange() {
+    hppc.set(0);
+
+    hppc.clear(BIT_BEYOND_INT_WORDS);
+    hppc.clear(Long.MAX_VALUE);
+
+    assertTrue(hppc.get(0));
+  }
+
+  @Test
+  public void testClearRangeStartingBeyondIntWordRange() {
+    hppc.set(0);
+
+    hppc.clear(BIT_BEYOND_INT_WORDS, BIT_BEYOND_INT_WORDS + 1);
+
+    assertTrue(hppc.get(0));
+  }
+
+  @Test
+  public void testClearRangeEndingBeyondIntWordRange() {
+    hppc.set(0, 200);
+
+    hppc.clear(64, BIT_BEYOND_INT_WORDS);
+
+    assertEquals(64, hppc.cardinality());
+    assertEquals(64, hppc.length());
+  }
+
+  @Test
+  public void testClearRangeEndingBeyondTheSet() {
+    hppc.set(0, 200);
+
+    hppc.clear(64, 1000);
+
+    assertEquals(64, hppc.cardinality());
+    assertEquals(64, hppc.length());
+  }
+
+  @Test
+  public void testNextSetBitBeyondIntWordRange() {
+    hppc.set(0);
+
+    assertEquals(-1, hppc.nextSetBit(BIT_BEYOND_INT_WORDS));
+    assertEquals(-1, hppc.nextSetBit(Long.MAX_VALUE));
   }
 
   @Test

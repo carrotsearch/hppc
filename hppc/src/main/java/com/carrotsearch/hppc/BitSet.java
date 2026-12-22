@@ -151,8 +151,10 @@ public class BitSet implements Cloneable {
    * @return Returns true or false for the specified bit index.
    */
   public boolean get(long index) {
+    // The word index is compared before it is narrowed to an int: narrowed first, an index
+    // from bit 2^37 on would be negative or point back into the array.
+    if ((index >> 6) >= bits.length) return false;
     int i = (int) (index >> 6); // div 64
-    if (i >= bits.length) return false;
     int bit = (int) index & 0x3f; // mod 64
     long bitmask = 1L << bit;
     return (bits[i] & bitmask) != 0;
@@ -220,8 +222,8 @@ public class BitSet implements Cloneable {
    * @param index the index to clear
    */
   public void clear(long index) {
+    if ((index >> 6) >= wlen) return; // compared before narrowing, see get(long)
     int wordNum = (int) (index >> 6); // div 64
-    if (wordNum >= wlen) return;
     int bit = (int) index & 0x3f; // mod 64
     long bitmask = 1L << bit;
     bits[wordNum] &= ~bitmask;
@@ -274,12 +276,12 @@ public class BitSet implements Cloneable {
   public void clear(long startIndex, long endIndex) {
     if (endIndex <= startIndex) return;
 
+    if ((startIndex >> 6) >= wlen) return; // compared before narrowing, see get(long)
     int startWord = (int) (startIndex >> 6);
-    if (startWord >= wlen) return;
 
     // since endIndex is one past the end, this is index of the last
-    // word to be changed.
-    int endWord = (int) ((endIndex - 1) >> 6);
+    // word to be changed, or wlen if the range ends past the set.
+    int endWord = (int) Math.min((endIndex - 1) >> 6, wlen);
 
     long startmask = -1L << startIndex;
     long endmask = -1L >>> -endIndex; // 64-(endIndex&0x3f) is the same as -endIndex
@@ -296,8 +298,7 @@ public class BitSet implements Cloneable {
 
     bits[startWord] &= startmask;
 
-    int middle = Math.min(wlen, endWord);
-    Arrays.fill(bits, startWord + 1, middle, 0L);
+    Arrays.fill(bits, startWord + 1, endWord, 0L);
     if (endWord < wlen) {
       bits[endWord] &= endmask;
     }
@@ -501,8 +502,8 @@ public class BitSet implements Cloneable {
    *     if there are no more set bits.
    */
   public long nextSetBit(long index) {
-    int i = (int) (index >>> 6);
-    if (i >= wlen) return -1;
+    if ((index >> 6) >= wlen) return -1; // compared before narrowing, see get(long)
+    int i = (int) (index >> 6);
     int subIndex = (int) index & 0x3f; // index within the word
     long word = bits[i] >>> subIndex; // skip all the bits to the right of index
 

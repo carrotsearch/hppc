@@ -1,6 +1,12 @@
 
 [0.14.0]
 
+** Bugs
+
+   GH-272: Fix BitSet get(long), clear and nextSetBit(long) reading or clearing an
+           unrelated bit, or throwing an exception, for indexes from 2^37 on.
+           (Sharang Gupta)
+
 [0.13.0]
 
 ** Bugs
