@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -25,6 +26,7 @@ import com.carrotsearch.randomizedtesting.jupiter.generators.RandomNumbers;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Random;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -130,6 +132,37 @@ public class BitSetTest extends RandomizedTest {
     assertFalse(hppc.flipAndGet(64L));
     jre.clear(64);
     assertSame(jre, hppc);
+  }
+
+  @Test
+  public void testLongLookupContainerAcceptsAnyKey() {
+    hppc.set(0);
+
+    LongLookupContainer view = hppc.asLongLookupContainer();
+    assertTrue(view.contains(0));
+    for (long key : new long[] {-1, Long.MIN_VALUE, 1L << 37, 1L << 38, Long.MAX_VALUE}) {
+      assertFalse(view.contains(key), "key: " + key);
+    }
+  }
+
+  @Test
+  public void testIndexOutOfRangeTripsAssertions() {
+    Assumptions.assumeTrue(BitSet.class.desiredAssertionStatus());
+
+    hppc.set(0);
+    for (long index : new long[] {-1, Long.MIN_VALUE, 1L << 37, 1L << 38, Long.MAX_VALUE}) {
+      assertThrows(AssertionError.class, () -> hppc.get(index));
+      assertThrows(AssertionError.class, () -> hppc.set(index));
+      assertThrows(AssertionError.class, () -> hppc.clear(index));
+      assertThrows(AssertionError.class, () -> hppc.flip(index));
+      assertThrows(AssertionError.class, () -> hppc.getAndSet(index));
+      assertThrows(AssertionError.class, () -> hppc.flipAndGet(index));
+      assertThrows(AssertionError.class, () -> hppc.nextSetBit(index));
+    }
+    assertThrows(AssertionError.class, () -> hppc.set(-1L, 1L));
+    assertThrows(AssertionError.class, () -> hppc.clear(0L, Long.MAX_VALUE));
+    assertThrows(AssertionError.class, () -> hppc.flip(0L, Long.MAX_VALUE));
+    assertTrue(hppc.get(0));
   }
 
   @Test
